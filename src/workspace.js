@@ -4,6 +4,7 @@ import { ADVANCED_MODES, advancedRegisters } from './advanced.js';
 import { initLanguage, translate } from './i18n.js';
 import { initAdvancedEditor } from './advanced-ui.js';
 import { RGB_DESCRIPTIONS } from './rgb-shortcuts.js';
+import { initSounds } from './sounds.js';
 
 const $ = id => document.getElementById(id);
 const preferences = {
@@ -24,6 +25,7 @@ export function initWorkspace({ aula, ui, task, toast, log, renderAll, renderKey
   $('themeSelect').addEventListener('change', applyTheme);
   colorScheme.addEventListener('change', applyTheme);
   applyTheme();
+  initSounds($('soundToggle'));
 
   function navigate(view, updateHash = true) {
     if (ui.captureMapping) cancelCapture();

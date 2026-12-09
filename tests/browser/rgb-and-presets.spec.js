@@ -101,9 +101,9 @@ test('verified preset stays confirmed until its selection or affected settings c
   await expect(page.locator('#presetAppliedHint')).toBeHidden();
   await page.locator('#gamePreset').selectOption('fortnite');
   await expect(page.locator('#btnGamePresetApply')).toBeDisabled();
-  await page.locator('#presetRate').selectOption('0');
-  await expect(page.locator('#btnGamePresetApply')).toBeEnabled();
   await page.locator('#presetRate').selectOption('3');
+  await expect(page.locator('#btnGamePresetApply')).toBeEnabled();
+  await page.locator('#presetRate').selectOption('0');
   await expect(page.locator('#btnGamePresetApply')).toBeDisabled();
   await page.locator('#kbdPerf [data-key="26"]').click();
   await expect(page.locator('#btnPerfApply')).toBeDisabled();
