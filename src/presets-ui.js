@@ -7,6 +7,7 @@ export function initGamePresets({ aula, ui, task, renderAll, setButtons }) {
   let source = null;
   let message = '';
   let failed = false;
+  let detected; // Preset id read from the keyboard, null if none matches, undefined once the user edits.
   const button = $('btnGamePresetApply');
   ui.syncPresetState = ({ invalidate = false } = {}) => {
     if (invalidate && !failed) message = 'Modifiche da applicare';
@@ -18,7 +19,7 @@ export function initGamePresets({ aula, ui, task, renderAll, setButtons }) {
     $('presetFeedback').classList.toggle('is-error', failed);
     $('presetAppliedIcon').hidden = !applied;
     $('presetAppliedHint').hidden = !applied;
-    $('presetStatus').textContent = applied ? 'Preset salvato e verificato' : message || (ui.connected ? 'Modifiche da applicare' : '');
+    $('presetStatus').textContent = applied ? 'Preset salvato e verificato' : message || (ui.connected ? (detected === null ? 'Nessun preset riconosciuto sulla tastiera' : 'Modifiche da applicare') : '');
   };
   for (const preset of GAME_PRESETS) {
     const option = document.createElement('option');
@@ -30,8 +31,10 @@ export function initGamePresets({ aula, ui, task, renderAll, setButtons }) {
     if (ui.connected && aula.state && source !== aula.state) {
       source = aula.state;
       const match = GAME_PRESETS.find(p => matchesGamePreset(aula.state, p.id, aula.state.rateIndex));
+      detected = match?.id ?? null;
       if (match && !ui.saveUnconfirmed) $('gamePreset').value = match.id;
-      if (match) $('presetRate').value = aula.state.rateIndex;
+      // Show the real polling rate even when no preset matches, never the 1000 Hz default.
+      if ([0, 3].includes(aula.state.rateIndex)) $('presetRate').value = aula.state.rateIndex;
     }
     const preset = GAME_PRESETS.find(p => p.id === $('gamePreset').value);
     $('presetDescription').textContent = preset.description;
@@ -53,8 +56,8 @@ export function initGamePresets({ aula, ui, task, renderAll, setButtons }) {
     document.querySelectorAll('#kbdPerf .key').forEach(key => key.classList.toggle('is-preset', ui.perfPresetKeys.has(Number(key.dataset.key))));
     setButtons();
   }
-  $('gamePreset').addEventListener('change', () => { failed = false; message = ''; preview(); });
-  $('presetRate').addEventListener('change', () => { failed = false; message = ''; setButtons(); });
+  $('gamePreset').addEventListener('change', () => { detected = undefined; failed = false; message = ''; preview(); });
+  $('presetRate').addEventListener('change', () => { detected = undefined; failed = false; message = ''; setButtons(); });
   document.addEventListener('studio:render', preview);
   button.addEventListener('click', () => {
     if (button.disabled) return;

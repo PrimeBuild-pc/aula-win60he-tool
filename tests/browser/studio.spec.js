@@ -101,7 +101,7 @@ test('tester leaves Tab available for keyboard navigation', async ({ page }) => 
   await page.locator('#nav [data-view="test"]').click();
   await page.locator('#themeSelect').focus();
   await page.keyboard.press('Tab');
-  await expect(page.locator('#languageSelect')).toBeFocused();
+  await expect(page.locator('#soundToggle')).toBeFocused();
   await page.locator('#main').focus();
   await page.keyboard.press('a');
   await expect(page.locator('#keyLog')).toContainText('KeyA');

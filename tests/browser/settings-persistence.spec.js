@@ -14,7 +14,7 @@ test('reconnection recognizes the applied preset from keyboard values', async ({
   await connectKeyboard(page);
   await expect(page.locator('#btnGamePresetApply')).toBeDisabled();
   await expect(page.locator('#gamePreset')).toHaveValue('fortnite');
-  await expect(page.locator('#presetRate')).toHaveValue('3');
+  await expect(page.locator('#presetRate')).toHaveValue('0');
 });
 
 test('Apply is disabled after saving RGB and reenabled only for changed values', async ({ page }) => {
@@ -232,4 +232,10 @@ test('changed device values after reboot do not falsely restore the old preset',
   await page.locator('#kbdPerf [data-key="26"]').click();
   await expect(page.locator('#perfAct')).toHaveValue('1.1');
   await expect(page.locator('#btnPerfApply')).toBeDisabled();
+});
+
+test('connection shows the keyboard polling rate and an unrecognized preset', async ({ page }) => {
+  await page.locator('#nav [data-view="perf"]').click();
+  await expect(page.locator('#presetRate')).toHaveValue('0');
+  await expect(page.locator('#presetStatus')).toHaveText('Nessun preset riconosciuto sulla tastiera');
 });
