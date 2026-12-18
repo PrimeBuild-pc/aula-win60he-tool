@@ -18,7 +18,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.2",
     "@sparklinkplayjoy/protocol-keyboard": "1.0.8",
-    "vite": "^8.4.0"
+    "vite": "^8.4.3"
   },
   "description": "Free AULA WIN 60 HE MAX web driver and Hall effect keyboard configurator: RGB, Rapid Trigger, SOCD, key remapping and 8 kHz polling via WebHID.",
   "keywords": [
