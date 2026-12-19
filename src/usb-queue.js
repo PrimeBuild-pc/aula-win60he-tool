@@ -32,8 +32,8 @@ export function guardUsbQueue(base, { timeoutMs = 3500, onFailure } = {}) {
             else {
               const response = await Promise.race([
                 multiple
-                  ? base.hidService.sendReportAndWaitMultipleResponses(request.args, request.expectedResponses, request.timeout, request.sendTime)
-                  : base.hidService.sendReportAndWaitResponse(request.args, request.timeout, request.sendTime),
+                  ? base.hidService.sendReportAndWaitMultipleResponses(request.args, request.expectedResponses, Date.now(), request.timeout)
+                  : base.hidService.sendReportAndWaitResponse(request.args, Date.now(), request.timeout),
                 new Promise((_, reject) => { timer = setTimeout(() => reject(new UsbConnectionError()), timeoutMs); }),
               ]);
               if (!response || (multiple && (!Array.isArray(response) || response.length !== request.expectedResponses))) throw new UsbConnectionError();
