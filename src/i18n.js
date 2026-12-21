@@ -1,11 +1,15 @@
 import english from './locales/en.json' with { type: 'json' };
-import russian from './locales/ru.json' with { type: 'json' };
-import spanish from './locales/es.json' with { type: 'json' };
-import japanese from './locales/ja.json' with { type: 'json' };
 
 export const LANGUAGES = { it: 'Italiano', en: 'English', ru: 'Русский', es: 'Español', ja: '日本語' };
-export const catalogs = { ru: russian, es: spanish, ja: japanese };
+export const RTL_LANGUAGES = ['he', 'ar', 'fa'];
+export const catalogs = {};
 export const sourceMessages = english;
+// Loaded on demand: every catalog in the entry bundle would add hundreds of kilobytes.
+const loaders = {
+  ru: () => import('./locales/ru.json', { with: { type: 'json' } }),
+  es: () => import('./locales/es.json', { with: { type: 'json' } }),
+  ja: () => import('./locales/ja.json', { with: { type: 'json' } }),
+};
 const normalize = text => text.trim().replace(/\s+/g, ' ');
 const canonical = new Map(), italian = new Map();
 const templates = [];
@@ -18,12 +22,27 @@ for (const [source, value] of Object.entries(english)) {
     templates.push({ pattern: new RegExp(`^${pattern}$`), value });
   }
 }
-for (const catalog of Object.values(catalogs)) for (const [key, value] of Object.entries(catalog)) canonical.set(normalize(value), key);
+
+export async function loadLanguage(language) {
+  if (!loaders[language] || catalogs[language]) return;
+  const catalog = (await loaders[language]()).default;
+  catalogs[language] = catalog;
+  // First meaning wins, so a translation never changes what a source message means.
+  for (const [key, value] of Object.entries(catalog)) if (!canonical.has(normalize(value))) canonical.set(normalize(value), key);
+}
+
+function matchLanguage(tag) {
+  let [code, ...rest] = String(tag).toLowerCase().split(/[-_]/);
+  if (code === 'zh') return rest.includes('hant') || (!rest.includes('hans') && rest.some(part => ['tw', 'hk', 'mo'].includes(part))) ? 'zh-TW' : 'zh-CN';
+  if (code === 'pt') return 'pt-BR';
+  code = { iw: 'he', in: 'id' }[code] || code;
+  return code;
+}
 
 export function preferredLanguage(saved, browserLanguages = []) {
   if (Object.hasOwn(LANGUAGES, saved)) return saved;
   for (const language of browserLanguages) {
-    const code = language.toLowerCase().split('-')[0];
+    const code = matchLanguage(language);
     if (Object.hasOwn(LANGUAGES, code)) return code;
   }
   return 'en';
@@ -56,11 +75,13 @@ export function translate(text, language = 'en', depth = 0) {
 export function initLanguage(preferences) {
   const nodes = new WeakMap(), attrs = new WeakMap();
   const select = document.getElementById('languageSelect');
+  select.replaceChildren(...Object.entries(LANGUAGES).map(([code, name]) => Object.assign(new Option(name, code), { lang: code })));
   select.value = preferredLanguage(preferences.get('studio-language', ''), navigator.languages || [navigator.language]);
   const observer = new MutationObserver(apply);
   function apply() {
     observer.disconnect();
     document.documentElement.lang = select.value;
+    document.documentElement.dir = RTL_LANGUAGES.includes(select.value) ? 'rtl' : 'ltr';
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const node = walker.currentNode;
@@ -88,9 +109,15 @@ export function initLanguage(preferences) {
     document.title = document.getElementById('workspace').hidden ? 'AULA WIN 60 HE MAX Web Driver | WIN60 HE Studio' : `WIN60 HE Studio · ${active?.textContent.trim() || 'AULA WIN 60 HE MAX'}`;
     observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title', 'label'] });
   }
-  select.addEventListener('change', () => {
-    preferences.set('studio-language', select.value); apply();
+  // A failed catalog download leaves the interface readable in English.
+  async function show() {
+    const language = select.value;
+    try { await loadLanguage(language); } catch (error) { console.error(error); }
+    if (select.value !== language) return;
+    apply();
     document.dispatchEvent(new Event('studio:language'));
-  });
+  }
+  select.addEventListener('change', () => { preferences.set('studio-language', select.value); show(); });
   apply();
+  show();
 }
