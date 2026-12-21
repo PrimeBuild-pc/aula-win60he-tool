@@ -1,6 +1,6 @@
 import english from './locales/en.json' with { type: 'json' };
 
-export const LANGUAGES = { it: 'Italiano', en: 'English', ru: 'Русский', es: 'Español', ja: '日本語', vi: 'Tiếng Việt', 'zh-TW': '繁體中文', 'zh-CN': '简体中文', fr: 'Français', de: 'Deutsch', he: 'עברית' };
+export const LANGUAGES = { it: 'Italiano', en: 'English', ru: 'Русский', es: 'Español', ja: '日本語', vi: 'Tiếng Việt', 'zh-TW': '繁體中文', 'zh-CN': '简体中文', fr: 'Français', de: 'Deutsch', he: 'עברית', ko: '한국어' };
 export const RTL_LANGUAGES = ['he', 'ar', 'fa'];
 export const catalogs = {};
 export const sourceMessages = english;
@@ -15,6 +15,7 @@ const loaders = {
   fr: () => import('./locales/fr.json', { with: { type: 'json' } }),
   de: () => import('./locales/de.json', { with: { type: 'json' } }),
   he: () => import('./locales/he.json', { with: { type: 'json' } }),
+  ko: () => import('./locales/ko.json', { with: { type: 'json' } }),
 };
 const normalize = text => text.trim().replace(/\s+/g, ' ');
 const canonical = new Map(), italian = new Map();
