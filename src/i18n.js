@@ -1,6 +1,6 @@
 import english from './locales/en.json' with { type: 'json' };
 
-export const LANGUAGES = { it: 'Italiano', en: 'English', ru: 'Русский', es: 'Español', ja: '日本語', vi: 'Tiếng Việt', 'zh-TW': '繁體中文', 'zh-CN': '简体中文', fr: 'Français', de: 'Deutsch', he: 'עברית', ko: '한국어', pl: 'Polski', 'pt-BR': 'Português (Brasil)', tr: 'Türkçe', ar: 'العربية', id: 'Bahasa Indonesia', fa: 'فارسی' };
+export const LANGUAGES = { it: 'Italiano', en: 'English', ru: 'Русский', es: 'Español', ja: '日本語', vi: 'Tiếng Việt', 'zh-TW': '繁體中文', 'zh-CN': '简体中文', fr: 'Français', de: 'Deutsch', he: 'עברית', ko: '한국어', pl: 'Polski', 'pt-BR': 'Português (Brasil)', tr: 'Türkçe', ar: 'العربية', id: 'Bahasa Indonesia', fa: 'فارسی', hu: 'Magyar' };
 export const RTL_LANGUAGES = ['he', 'ar', 'fa'];
 export const catalogs = {};
 export const sourceMessages = english;
@@ -22,6 +22,7 @@ const loaders = {
   ar: () => import('./locales/ar.json', { with: { type: 'json' } }),
   id: () => import('./locales/id.json', { with: { type: 'json' } }),
   fa: () => import('./locales/fa.json', { with: { type: 'json' } }),
+  hu: () => import('./locales/hu.json', { with: { type: 'json' } }),
 };
 const normalize = text => text.trim().replace(/\s+/g, ' ');
 const canonical = new Map(), italian = new Map();
