@@ -1,6 +1,6 @@
 # Contributing to WIN60 HE Studio
 
-Thanks for helping improve the AULA WIN 60 HE MAX web configurator. Keep issues, pull requests and project documentation in English. The interface also supports Italian, Russian, Spanish and Japanese.
+Thanks for helping improve the AULA WIN 60 HE MAX web configurator. Keep issues, pull requests and project documentation in English. The interface is available in 20 languages.
 
 ## Report a problem
 
@@ -20,7 +20,7 @@ Keep device commands serialized, validate imported data before writing, preserve
 
 ## Improve a translation
 
-Edit the relevant UTF-8 file in `src/locales/`. Canonical English strings are the keys in Russian, Spanish and Japanese catalogs. Preserve named placeholders, model names and HID codes. Keep every locale complete and run `node --test tests/unit/i18n.test.js`, then inspect the affected screen at narrow and desktop widths.
+Edit the relevant UTF-8 file in `src/locales/`. Canonical English strings are the keys in every catalog except `en.json`. Preserve named placeholders, model names and HID codes. Keep every locale complete and run `node --test tests/unit/i18n.test.js`, then inspect the affected screen at narrow and desktop widths.
 
 The language selector uses native names. Translation improvements should preserve meaning and familiar keyboard terminology rather than translate product names literally. Explain any terminology correction in the pull request.
 

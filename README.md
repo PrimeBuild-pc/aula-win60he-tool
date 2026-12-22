@@ -13,7 +13,7 @@ The keyboard is also commonly written as **AULA WIN60 HE MAX**. This project sup
 [![Build, test and deploy](https://github.com/PrimeBuild-pc/aula-win60he-tool/actions/workflows/pages.yml/badge.svg)](https://github.com/PrimeBuild-pc/aula-win60he-tool/actions/workflows/pages.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-60a5fa)](LICENSE)
 ![Desktop Chrome and Edge](https://img.shields.io/badge/browser-Chrome%20%7C%20Edge-5eead4)
-![Languages: English, Italian, Russian, Spanish, Japanese](https://img.shields.io/badge/languages-EN%20IT%20RU%20ES%20JA-a78bfa)
+![Languages: English, Vietnamese, Traditional Chinese, Simplified Chinese, Russian, French, German, Hebrew, Korean, Spanish, Japanese, Polish, Brazilian Portuguese, Turkish, Arabic, Indonesian, Italian, Persian, Hungarian, Ukrainian](https://img.shields.io/badge/languages-20-a78bfa)
 
 ## Start in one minute
 
