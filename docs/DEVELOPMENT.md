@@ -47,7 +47,7 @@ Unit tests cover validators, SDK packets and localization catalogs. Browser test
 
 The supported locale IDs are `en`, `it`, `ru`, `es` and `ja`. A valid saved choice wins; otherwise, browser languages are matched by base language (`es-MX` matches `es`), then English is the fallback. Native language names in the selector are preserved.
 
-`src/locales/en.json` maps the existing Italian source messages to canonical English messages. The `ru.json`, `es.json` and `ja.json` catalogs use those **English messages as keys**. Keep every catalog complete; the unit test checks key parity and interpolation fields. Use UTF-8. Keep hardware names, key codes and values intact.
+`src/locales/en.json` maps the existing Italian source messages to canonical English messages. Every other catalog in `src/locales/` uses those **English messages as keys** and is loaded on demand. Keep every catalog complete; the unit test checks key parity and interpolation fields. Use UTF-8. Keep hardware names, key codes and values intact.
 
 Dynamic messages use named placeholders such as `{count}`, `{key}` and `{duration}`. Preserve each placeholder exactly; word order may differ. Text and accessibility labels are translated while input/select values and event handlers stay unchanged. Translation source text is retained so repeated language switches and asynchronous button restoration work correctly. Diagnostic logs and unknown vendor details remain original for reproducibility.
 
