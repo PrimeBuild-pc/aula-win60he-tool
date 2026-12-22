@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { installKeyboard, connectKeyboard } from './keyboard-fixture.js';
@@ -7,6 +8,17 @@ const locales = [
   { code: 'es', locale: 'es-MX', connect: 'Conectar tu teclado', mapping: 'Asignación de teclas', rgb: 'Iluminación RGB', saved: 'RGB guardado y verificado', selected: '4 teclas seleccionadas', search: 'volumen' },
   { code: 'ja', locale: 'ja-JP', connect: 'キーボードを接続', mapping: 'キー割り当て', rgb: 'RGBライティング', saved: 'RGBを保存し確認しました', selected: '4キーを選択中', search: '音量' },
 ];
+// The other catalogs share English keys, so their expected texts are looked up through the Spanish ones.
+const catalog = code => JSON.parse(readFileSync(new URL(`../../src/locales/${code}.json`, import.meta.url), 'utf8'));
+const spanish = Object.entries(catalog('es'));
+const keyOf = value => spanish.find(([, text]) => text === value)[0];
+for (const [code, locale, search] of [['vi', 'vi-VN', 'âm lượng'], ['zh-TW', 'zh-HK', '音量'], ['zh-CN', 'zh-CN', '音量'], ['fr', 'fr-FR', 'volume'], ['de', 'de-DE', 'lautstärke'], ['he', 'he-IL', 'עוצמה'], ['ko', 'ko-KR', '볼륨'], ['pl', 'pl-PL', 'głośność'], ['pt-BR', 'pt-PT', 'volume'], ['tr', 'tr-TR', 'ses'], ['ar', 'ar-EG', 'صوت'], ['id', 'id-ID', 'volume'], ['fa', 'fa-IR', 'صدا'], ['hu', 'hu-HU', 'hangerő'], ['uk', 'uk-UA', 'гучність']]) {
+  const messages = catalog(code);
+  const text = value => messages[keyOf(value)];
+  locales.push({ code, locale, search, connect: text('Conectar tu teclado'), mapping: text('Asignación de teclas'), rgb: text('Iluminación RGB'), saved: text('RGB guardado y verificado'),
+    selected: text('{count} teclas seleccionadas').replace('{count}', '4'), phase: text('Acción {number}, fase {phase}').replace('{number}', '1').replace('{phase}', '1') });
+}
+const allNames = ['Italiano', 'English', 'Русский', 'Español', '日本語', 'Tiếng Việt', '繁體中文', '简体中文', 'Français', 'Deutsch', 'עברית', '한국어', 'Polski', 'Português (Brasil)', 'Türkçe', 'العربية', 'Bahasa Indonesia', 'فارسی', 'Magyar', 'Українська'];
 
 for (const language of locales) test(`${language.code}: browser detection, translated writes, search and saved preference`, async ({ browser }) => {
   const context = await browser.newContext({ locale: language.locale });
@@ -33,7 +45,8 @@ for (const language of locales) test(`${language.code}: browser detection, trans
   await expect(page.locator('#btnRgbApply')).toBeDisabled();
   expect(await page.evaluate(() => window.__keyboardFixture.ledBrightness)).toBe(4);
   const names = await page.locator('#languageSelect option').allTextContents();
-  expect(names).toEqual(['Italiano', 'English', 'Русский', 'Español', '日本語']);
+  expect(names).toEqual(allNames);
+  await expect(page.locator('html')).toHaveAttribute('dir', ['he', 'ar', 'fa'].includes(language.code) ? 'rtl' : 'ltr');
   await page.locator('#languageSelect').selectOption('en');
   await page.reload(); await connectKeyboard(page);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
@@ -57,17 +70,17 @@ for (const language of locales) test(`${language.code}: narrow layouts and acces
   }
   await page.locator('#nav [data-view="advanced"]').click();
   await page.locator('[data-advanced-mode="dks"]').click();
-  await expect(page.locator('#dksPhases button').first()).toHaveAccessibleName(language.code === 'ru' ? 'Действие 1, фаза 1' : language.code === 'es' ? 'Acción 1, fase 1' : '動作1、フェーズ1');
+  await expect(page.locator('#dksPhases button').first()).toHaveAccessibleName(language.phase || (language.code === 'ru' ? 'Действие 1, фаза 1' : language.code === 'es' ? 'Acción 1, fase 1' : '動作1、フェーズ1'));
   const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(result.violations.map(v => ({ id: v.id, targets: v.nodes.map(n => n.target) }))).toEqual([]);
 });
 
-test('switching all five languages preserves unsaved form data and keeps messages translatable', async ({ page }) => {
+test('switching all languages preserves unsaved form data and keeps messages translatable', async ({ page }) => {
   await installKeyboard(page); await page.goto('/'); await connectKeyboard(page);
   await page.locator('#nav [data-view="rgb"]').click();
   await page.locator('#rgbHex').fill('#123456'); await page.locator('#rgbHex').press('Tab');
   await page.locator('#rgbBrightness').press('Home'); await page.locator('#rgbBrightness').press('ArrowRight');
-  for (const language of ['ru', 'es', 'ja', 'en', 'it']) {
+  for (const language of [...locales.map(l => l.code), 'en', 'it']) {
     await page.locator('#languageSelect').selectOption(language);
     await expect(page.locator('#rgbHex')).toHaveValue('#123456');
     await expect(page.locator('#rgbBrightness')).toHaveValue('1');

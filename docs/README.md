@@ -31,4 +31,4 @@ WIN60 HE Studio is an independent WebHID configurator for the **AULA WIN 60 HE M
 - [0.3.0 — RGB firmware fixes, connection screen and advanced editors](RELEASE-0.3.0.md)
 - [0.2.0 — initial Studio interface](RELEASE-0.2.0.md)
 
-Release documents describe their own version and may contain historical limitations. Use the current user guide for current behavior. All project documentation is in English; the application interface supports English, Italian, Russian, Spanish and Japanese.
+Release documents describe their own version and may contain historical limitations. Use the current user guide for current behavior. All project documentation is in English; the application interface supports English, Vietnamese, Traditional Chinese, Simplified Chinese, Russian, French, German, Hebrew, Korean, Spanish, Japanese, Polish, Brazilian Portuguese, Turkish, Arabic, Indonesian, Italian, Persian, Hungarian and Ukrainian.

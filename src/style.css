@@ -439,4 +439,6 @@ html:is(:lang(ko), :lang(zh-CN), :lang(zh-TW)) .entry-content h1 { letter-spacin
 .kbd, .entry-keyboard, .mini-board, .socd-pair, .mapping-preview, .live, .diagram, .trace, .pre, kbd, #rgbHex, input[type="number"] { direction: ltr; }
 output, .device-info dd, .source-link, .entry-edition { direction: ltr; unicode-bidi: isolate; }
 html[dir="rtl"] *, html[dir="rtl"] *::before, html[dir="rtl"] *::after { letter-spacing: normal !important; }
+kbd { white-space: nowrap; }
+html[dir="rtl"] kbd:not([id]) { display: inline-block; direction: rtl; }
 html[dir="rtl"] #mapSingleHelp span, html[dir="rtl"] .entry-connect > span:last-child { display: inline-block; transform: scaleX(-1); }

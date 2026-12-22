@@ -87,6 +87,9 @@ export function translate(text, language = 'en', depth = 0) {
   return value == null ? text : text.replace(text.trim(), value);
 }
 
+// Without an LTR isolate, right-to-left text reorders "0.70 mm" into "mm 0.70".
+export const isolateMeasures = text => text.replace(/\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)*\s*(?:mm|kHz|Hz|ms)(?![a-z])/g, '\u2066$&\u2069');
+
 export function initLanguage(preferences) {
   const nodes = new WeakMap(), attrs = new WeakMap();
   const select = document.getElementById('languageSelect');
@@ -103,12 +106,12 @@ export function initLanguage(preferences) {
       if (!node.textContent.trim() || node.parentElement?.closest('script, style, #log, #keyLog, #languageSelect, [data-i18n-skip]')) continue;
       const old = nodes.get(node);
       const source = old && node.textContent === old.rendered ? old.source : node.textContent;
-      const rendered = translate(source, select.value);
+      const translated = translate(source, select.value);
+      const rendered = RTL_LANGUAGES.includes(select.value) ? isolateMeasures(translated) : translated;
       if (node.textContent !== rendered) node.textContent = rendered;
       nodes.set(node, { source, rendered });
     }
     for (const node of document.querySelectorAll('[placeholder], [aria-label], [title], optgroup[label]')) {
-      if (node.closest('#languageSelect')) continue;
       const record = attrs.get(node) || {};
       for (const attr of ['placeholder', 'aria-label', 'title', 'label']) {
         if (!node.hasAttribute(attr)) continue;

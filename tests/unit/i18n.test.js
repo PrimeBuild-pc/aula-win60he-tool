@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LANGUAGES, catalogs, sourceMessages, preferredLanguage, translate } from '../../src/i18n.js';
+import { LANGUAGES, catalogs, sourceMessages, preferredLanguage, translate, loadLanguage, isolateMeasures } from '../../src/i18n.js';
+
+for (const language of Object.keys(LANGUAGES)) await loadLanguage(language);
 
 test('every added language covers the source catalog and preserves interpolation fields', () => {
   const expected = [...new Set(Object.values(sourceMessages))].sort();
@@ -11,16 +13,19 @@ test('every added language covers the source catalog and preserves interpolation
       assert.deepEqual((value.match(/\{\w+\}/g) || []).sort(), (key.match(/\{\w+\}/g) || []).sort(), `${language}: ${key}`);
     }
   }
-  assert.deepEqual(Object.keys(LANGUAGES).sort(), ['en', 'es', 'it', 'ja', 'ru']);
+  assert.deepEqual(Object.keys(LANGUAGES), ['it', 'en', 'ru', 'es', 'ja', 'vi', 'zh-TW', 'zh-CN', 'fr', 'de', 'he', 'ko', 'pl', 'pt-BR', 'tr', 'ar', 'id', 'fa', 'hu', 'uk']);
+  assert.deepEqual(Object.keys(catalogs).sort(), Object.keys(LANGUAGES).filter(code => code !== 'it' && code !== 'en').sort());
 });
 
 test('saved language wins; browser language variants match; unknown locales use English', () => {
   assert.equal(preferredLanguage('es', ['ru-RU']), 'es');
-  assert.equal(preferredLanguage('xx', ['fr-FR', 'ja-JP']), 'ja');
+  assert.equal(preferredLanguage('xx', ['xx-XX', 'ja-JP']), 'ja');
   assert.equal(preferredLanguage('', ['ru-RU']), 'ru');
   assert.equal(preferredLanguage('', ['es-MX']), 'es');
   assert.equal(preferredLanguage('', ['it-IT']), 'it');
-  assert.equal(preferredLanguage('', ['de-DE']), 'en');
+  assert.equal(preferredLanguage('', ['de-DE']), 'de');
+  assert.equal(preferredLanguage('', ['sv-SE']), 'en');
+  for (const [locale, code] of [['zh-TW', 'zh-TW'], ['zh-HK', 'zh-TW'], ['zh-Hant', 'zh-TW'], ['zh-CN', 'zh-CN'], ['zh-SG', 'zh-CN'], ['zh', 'zh-CN'], ['pt-PT', 'pt-BR'], ['pt', 'pt-BR'], ['iw-IL', 'he'], ['in-ID', 'id'], ['uk-UA', 'uk']]) assert.equal(preferredLanguage('', [locale]), code, locale);
 });
 
 test('dynamic counts, delays, palette slots and hardware codes keep their values', () => {
@@ -37,4 +42,16 @@ test('translated button labels can be restored by an async action and translated
   assert.equal(translate(translate('Salva mappatura', 'ja'), 'it'), 'Salva mappatura');
   assert.equal(translate('WIN 60 HE MAX 1CA2:1902', 'ja'), 'WIN 60 HE MAX 1CA2:1902');
   assert.equal(translate('  RGB salvati e verificati  ', 'es'), '  RGB guardado y verificado  ');
+});
+
+test('composed hardware errors are translated in every language', () => {
+  const source = 'Lettura RGB: la tastiera non ha confermato il comando';
+  for (const code of Object.keys(LANGUAGES).filter(code => code !== 'it')) {
+    assert.doesNotMatch(translate(source, code), /tastiera|Lettura/, code);
+  }
+});
+
+test('measurements stay left-to-right inside right-to-left text', () => {
+  assert.equal(isolateMeasures('0.30 / 0.30 mm · 8000 Hz'), '\u20660.30 / 0.30 mm\u2069 · \u20668000 Hz\u2069');
+  assert.equal(isolateMeasures('WIN60 HE'), 'WIN60 HE');
 });
