@@ -15,6 +15,42 @@ The keyboard is also commonly written as **AULA WIN60 HE MAX**. This project sup
 ![Desktop Chrome and Edge](https://img.shields.io/badge/browser-Chrome%20%7C%20Edge-5eead4)
 ![Languages: English, Vietnamese, Traditional Chinese, Simplified Chinese, Russian, French, German, Hebrew, Korean, Spanish, Japanese, Polish, Brazilian Portuguese, Turkish, Arabic, Indonesian, Italian, Persian, Hungarian, Ukrainian](https://img.shields.io/badge/languages-20-a78bfa)
 
+## What happens when you change a setting
+
+Studio reads the keyboard first, keeps your edits as a draft, and reads written settings back before reporting success. Two limits: macro event contents and sensor calibration are not read back.
+
+```mermaid
+sequenceDiagram
+    actor U as You
+    participant S as Studio (browser)
+    participant K as Keyboard
+    U->>S: Connect and pick the device
+    S->>K: Open WebHID and send SYNC packet
+    S->>K: Read layout and current settings
+    K-->>S: Current configuration
+    U->>S: Edit (local draft, nothing written yet)
+    U->>S: Apply or Save
+    loop Each changed setting
+        S->>K: Write
+        S->>K: Read back
+        K-->>S: Stored value
+        break Write fails or value does not match
+            S-->>U: Error, remaining writes skipped, no automatic rollback
+        end
+    end
+    S->>K: Save to keyboard memory
+    K-->>S: Acknowledgement
+    alt Acknowledgement is valid
+        S-->>U: Success
+    else Missing or unexpected
+        S-->>U: Error, permanent save not confirmed
+    end
+```
+
+After an error, the keyboard may already hold some of the new values, so reconnect to read its actual state. To go back, restore a backup you downloaded earlier: Studio does not make one automatically. Game presets and polling-rate changes can save to memory partway through, and a rate change also reconnects USB and reads the settings again. If the USB connection is lost, the connection screen returns.
+
+The read-back and the save acknowledgement do not replace a real [power-loss check](docs/DEVELOPMENT.md#power-loss-persistence-check).
+
 ## Start in one minute
 
 1. Connect your **AULA WIN 60 HE MAX** directly to a USB port on your computer.
@@ -25,7 +61,7 @@ The keyboard is also commonly written as **AULA WIN60 HE MAX**. This project sup
 
 The interface follows your browser language when supported. You can choose **English, Italiano, Русский, Español or 日本語** and a light, dark or system theme in the workspace. Your language and theme are remembered in this browser.
 
-Configuration becomes available after a successful connection and device read. Settings are written to the keyboard through the firmware; editing a local draft alone does not save it. Apply/Save also sends the explicit keyboard-memory save command and checks its response. A real power-loss check is distinct from closing the browser connection; see [persistence verification](docs/DEVELOPMENT.md#power-loss-persistence-check). The connection screen returns if the USB connection is lost.
+Configuration becomes available after a successful connection and device read.
 
 Apply buttons stay gray and disabled while their values match the keyboard. After reconnecting or reopening the page, Studio reads the device settings and recognizes a matching game preset again. A failed save keeps the action available for retry.
 
